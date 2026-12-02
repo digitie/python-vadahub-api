@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 import json
 import pytest
 from vadahub import (VadaHubClient, VadaHubFileClient, Dataset, DatasetLayer, LibraryResource, AsyncTokenBucket,
-                     SchemaError, DownloadUnavailableError, AccessDeniedError)
+                     SchemaError, SchemaDriftError, DownloadUnavailableError, AccessDeniedError)
 
 DATASET=Dataset('5241','2022-10-19','파랑 예측','설명','https://vadahub.go.kr',catalog='api_analysis',api_id='142')
 RESOURCE=LibraryResource(DATASET,'5248','예측','forecast_table','FORECAST_TABLE','ATTRIBUTE','OPEN','ALL',True,True,False,'5248')
@@ -110,3 +110,17 @@ async def test_real_unknown_permission_values_are_preserved(browser):
         assert resource.masked is None and resource.download_available is None
         assert dict(resource.raw_availability)['dwldPosblYn']==' '
         with pytest.raises(AccessDeniedError):await client.query_table(resource)
+
+
+@pytest.mark.parametrize('column',['maskingYn','atrbSpceSe','dwldPosblYn'])
+async def test_api_layers_filter_column_missing_is_schema_drift_not_empty(browser,column):
+    async def goto(url,**kwargs):browser.page.url=url;return SimpleNamespace(status=200)
+    browser.page.goto.side_effect=goto
+    row=dict(metaSn=5248,histDe='2022-10-19',bsisDtaSn=5248,bsisDtaNm='예측',relateDtaNm='forecast_table',
+        orginlTableNm=None,atrbSpceSe='SPATIAL',serviceAuthCd='OPEN',opnScopeSe='ALL',gridOpenYn='Y',dwldPosblYn='Y',maskingYn='N')
+    renamed={(column+'2' if key==column else key):value for key,value in row.items()}
+    browser.page.evaluate=AsyncMock(side_effect=[wire({'resultList':[renamed],'resultListTotCnt':1})])
+    async with VadaHubClient(rate_limiter=AsyncTokenBucket(100000)) as client:
+        with pytest.raises(SchemaDriftError) as excinfo:
+            await client.list_api_layers(DATASET)
+    assert excinfo.value.missing_fields==(column,) and column+'2' in excinfo.value.unknown_keys
