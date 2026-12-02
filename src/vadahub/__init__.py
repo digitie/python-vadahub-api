@@ -4,7 +4,7 @@ from ._ratelimit import AsyncTokenBucket
 from .client import VadaHubClient
 from .exceptions import (
     AccessDeniedError, ClientClosedError, NetworkError, ProviderError,
-    RateLimitError, SchemaError, VadaHubError,
+    RateLimitError, SchemaDriftError, SchemaError, VadaHubError,
 )
 from .models import PageSnapshot
 from .models import Dataset, DatasetLayer, ArchiveReceipt
@@ -26,7 +26,7 @@ from .tourism import (TOURISM_SOURCES, TourismSource, TourismLayer, TourismPlace
 
 __all__ = [
     "AccessDeniedError", "AsyncTokenBucket", "ClientClosedError", "NetworkError",
-    "PageSnapshot", "ProviderError", "RateLimitError", "SchemaError",
+    "PageSnapshot", "ProviderError", "RateLimitError", "SchemaDriftError", "SchemaError",
     "VadaHubClient", "VadaHubError",
     "Dataset", "DatasetLayer", "ArchiveReceipt", "VadaHubFileClient", "ArchiveLimits",
     "ArchiveError", "DownloadUnavailableError",

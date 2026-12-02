@@ -25,6 +25,22 @@ class SchemaError(VadaHubError):
     """공개 화면이나 응답 구조가 기대한 계약과 다름."""
 
 
+class SchemaDriftError(SchemaError):
+    """원천이 파서가 읽는 필드(열)를 빼거나 이름을 바꿈.
+
+    SHP 속성은 layer의 모든 레코드가 같은 열을 가지므로, 한 레코드에서 키가 없으면 그 layer 전체에서 없는
+    것이다. 키가 있고 값이 비어 있는 것(결측)은 정상이며 이 예외가 아니다. 값은 담지 않고 키 이름만 담는다.
+    """
+
+    def __init__(self, message: str, *, source: str, missing_fields: tuple[str, ...],
+                 unknown_keys: tuple[str, ...] = (), row_count: int = 0) -> None:
+        super().__init__(message)
+        self.source = source
+        self.missing_fields = missing_fields
+        self.unknown_keys = unknown_keys
+        self.row_count = row_count
+
+
 class ProviderError(VadaHubError):
     """공개 웹 응답이 명시적으로 제공자 처리 실패를 보고함."""
 

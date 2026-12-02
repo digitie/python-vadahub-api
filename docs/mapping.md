@@ -8,6 +8,16 @@
 조사연도·원본 feature를 제공한다. 2014년 조사자료이며 여객터미널 원격 자료의 대체물이 아니다.
 속성 XY는 CRS 미상이라 경위도로 지정하지 않는다. geometry/WKB는 원본 feature에서 확인한다.
 
+## 형식 변경 감지
+
+`route_endpoints`·`ports_from_features`·`tourism_from_feature`는 읽는 SHP 속성 열이 레코드에
+**키로** 없으면 `SchemaDriftError`(`SchemaError` 하위)를 낸다. 열이 있고 값이 빈 것은 정상 결측이다.
+SHP는 layer의 모든 레코드가 같은 열을 가지므로 한 레코드의 열 부재는 layer 전체의 열 부재다.
+지금까지는 원천이 `strpnt_nm` 같은 열 이름을 바꾸면 모든 항로가 오류 없이 출도착지 결측
+(`missing_endpoints`)이 됐다. 예외에는 출처(`source`), 사라진 열(`missing_fields`), 처음 보는 열
+(`unknown_keys`, 최대 10개)만 담고 값은 담지 않는다. 열 목록은 `src/vadahub/_drift.py`이고
+근거는 [t001 GDAL receipt](validation/t001-gdal-receipt.json)의 실제 TXT 매핑이다.
+
 ```python
 from vadahub import map_route, ports_from_features
 
