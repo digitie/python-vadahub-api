@@ -1,5 +1,6 @@
 """공개 grid 페이지의 식별·schema·total·필터와 제한을 검증한다."""
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 import json
@@ -124,3 +125,26 @@ async def test_api_layers_filter_column_missing_is_schema_drift_not_empty(browse
         with pytest.raises(SchemaDriftError) as excinfo:
             await client.list_api_layers(DATASET)
     assert excinfo.value.missing_fields==(column,) and column+'2' in excinfo.value.unknown_keys
+
+
+RELATE_SAMPLES=json.loads((Path(__file__).parent/'data'/'relate_list_2026-12.json').read_text(encoding='utf-8'))['responses']
+
+
+def test_recorded_relate_rows_always_send_filter_columns():
+    """2026-12-02 실측: 다섯 필터 열은 값이 null·공백이어도 키는 항상 온다(검사 근거)."""
+    from vadahub._drift import API_LAYER_FILTER_COLUMNS
+    rows=[row for payload in RELATE_SAMPLES.values() for row in payload['resultList']]
+    assert len(rows)==16
+    assert all(column in row for row in rows for column in API_LAYER_FILTER_COLUMNS)
+
+
+async def test_recorded_api_layers_parse_without_drift(browser):
+    async def goto(url,**kwargs):browser.page.url=url;return SimpleNamespace(status=200)
+    browser.page.goto.side_effect=goto
+    payload=RELATE_SAMPLES['api_original:10075:144']
+    browser.page.evaluate=AsyncMock(side_effect=[wire(payload)])
+    dataset=Dataset('10075','2022-10-19','API144','설명','https://vadahub.go.kr',catalog='api_original',api_id='144')
+    dataset=replace(dataset,history_date=payload['resultList'][0]['histDe'])
+    async with VadaHubClient(rate_limiter=AsyncTokenBucket(100000)) as client:
+        layers=await client.list_api_layers(dataset)
+    assert len(layers)==1 and layers[0].table_name==payload['resultList'][0]['relateDtaNm']

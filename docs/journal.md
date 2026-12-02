@@ -9,6 +9,9 @@
 - t001 GDAL receipt의 실제 TXT 매핑과 대조해 현재 어긋난 열은 없다. CSV(터미널·선착장)·WFS(시각별 파랑)는
   이미 헤더/속성 집합을 정확히 비교한다. 카탈로그 JSON의 선택 필드(`factorCn12` 등)는 남겼다.
 - 리뷰 결정: `list_api_layers`는 필터 열(`maskingYn` 등 5개)이 모든 행에서 없으면 0건 대신 `SchemaDriftError`.
+  근거: 2026-12-02 실측 `selectMdMetaRelateList.do` 12개 meta·16행(`tests/data/relate_list_2026-12.json`)에서
+  다섯 키는 값이 null·공백이어도 항상 왔다. `tourism_from_feature`의 개별 필드 부재 검사는 앞선 열 검사로
+  도달 불가가 되어 지웠다.
 
 ## 2026-10-24 KST — T007A2 공개 웹 질의
 

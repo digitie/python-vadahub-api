@@ -130,18 +130,12 @@ def tourism_from_feature(feature: SpatialFeature, *, category: str) -> TourismPl
     require_columns((attrs,), (c for c in columns if c is not None), source='vadahub:' + layer.table_name)
 
     def field(key: str | None) -> str | None:
-        if key is None:
-            return None
-        if key not in attrs:
-            raise SchemaError(f'관광 원천 필드가 없습니다: {key}')
-        return _text(attrs[key])
+        return None if key is None else _text(attrs[key])
 
     year = field(source.year_field)
     if year is not None and not re.fullmatch(r'[0-9]{4}', year):
         raise SchemaError('관광 조사년도 형식이 바뀌었습니다')
-    raw_date = attrs.get(source.date_field) if source.date_field else None
-    if source.date_field and source.date_field not in attrs:
-        raise SchemaError(f'관광 원천 필드가 없습니다: {source.date_field}')
+    raw_date = attrs[source.date_field] if source.date_field else None
     parsed_date = None
     if raw_date is not None:
         if type(raw_date) is date:

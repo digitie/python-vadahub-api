@@ -21,6 +21,7 @@ ROUTE_COLUMNS: dict[str, tuple[str, ...]] = {
     'piltg_rute_l': ('oc_spce_obj_krnm',),
 }
 # client.list_api_layers가 공개 SHP layer를 고르는 필터 열(selectMdMetaRelateList.do JSON 행 키).
+# 2026-12-02 실측 16행(tests/data/relate_list_2026-12.json)에서 다섯 키는 값이 null·공백이어도 항상 왔다.
 API_LAYER_FILTER_COLUMNS: tuple[str, ...] = ('atrbSpceSe', 'serviceAuthCd', 'opnScopeSe', 'maskingYn', 'dwldPosblYn')
 PORT_COLUMNS: dict[str, tuple[str, ...]] = {
     'pssh_p': ('pssh_id', 'pssh_trml_nm', 'area_sclas_cd', 'fcl_raddr', 'pssh_tno', 'invs_yr'),

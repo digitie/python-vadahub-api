@@ -21,6 +21,8 @@ SHP는 layer의 모든 레코드가 같은 열을 가지므로 한 레코드의 
 `VadaHubClient.list_api_layers`도 같은 규칙을 따른다. 공개 SHP layer를 고르는 필터 열
 (`atrbSpceSe`, `serviceAuthCd`, `opnScopeSe`, `maskingYn`, `dwldPosblYn`) 중 하나가 응답의 모든 행에서
 키로 없으면 결과를 0건으로 돌려주지 않고 `SchemaDriftError`를 낸다. 행이 없는 응답은 그대로 0건이다.
+근거는 2026-12-02 실측 16행(`tests/data/relate_list_2026-12.json`)으로, 다섯 키는 값이 null·공백이어도
+항상 왔다. 값이 비어 있는 행은 기존처럼 공개 조건 불충족으로 제외한다.
 
 ```python
 from vadahub import map_route, ports_from_features
