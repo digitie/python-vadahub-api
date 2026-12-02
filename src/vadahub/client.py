@@ -20,6 +20,7 @@ from .models import PageSnapshot
 from .models import CatalogKind, Dataset, DatasetLayer, LibraryResource, DocumentPreview, TablePreview, WebTablePage
 from .models import WaveMeasure, WaveStatistics, WaveHourlySnapshot
 from . import _catalog
+from ._drift import API_LAYER_FILTER_COLUMNS, require_columns
 
 _SPACE_PATH = "/renew/spaceData/index.do"
 _ACCESS_TITLE = re.compile(r"로그인|보안\s*확인|접근\s*(?:제한|거부)|captcha|access denied", re.I)
@@ -322,6 +323,8 @@ class VadaHubClient:
             rows = _catalog.rows(payload)
             if len(rows) != _catalog.count(payload.get('resultListTotCnt')):
                 raise SchemaError('OpenAPI backing layer 수량 불일치')
+            # 아래 필터 열이 모든 행에서 사라지면 결과가 조용히 0건이 된다. 그 대신 형식 변경으로 실패한다.
+            require_columns(rows, API_LAYER_FILTER_COLUMNS, source='vadahub:selectMdMetaRelateList')
             result = tuple(replace(_catalog.parse_layer(row,meta,hist),require_public=True) for row in rows
                            if row.get('atrbSpceSe')=='SPATIAL' and row.get('serviceAuthCd')=='OPEN'
                            and row.get('opnScopeSe')=='ALL' and row.get('maskingYn')=='N'

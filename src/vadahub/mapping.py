@@ -9,6 +9,7 @@ from typing import Any, Literal
 import unicodedata
 from urllib.parse import urlsplit
 
+from ._drift import PORT_COLUMNS, ROUTE_COLUMNS, require_columns
 from .exceptions import SchemaError
 from .models import SpatialFeature
 
@@ -119,6 +120,10 @@ class MappedRoute:
 def route_endpoints(feature: SpatialFeature) -> RouteEndpoints:
     """여객항로 출도착지와 segment를 혼동하지 않고 도선 결측은 그대로 둔다."""
     a = feature.attributes
+    table = feature.layer.table_name
+    if table in ROUTE_COLUMNS:
+        # SHP는 layer 전체가 같은 열을 가지므로 한 레코드의 열 부재 = layer 전체의 열 부재다.
+        require_columns((a,), ROUTE_COLUMNS[table], source='vadahub:' + table)
     if feature.layer.table_name == 'piltg_rute_l':
         return RouteEndpoints(None, None, None, _text(a.get('oc_spce_obj_krnm')), None, 'unknown')
     if feature.layer.table_name != 'psnr_rute_l':
@@ -135,6 +140,7 @@ def ports_from_features(features: Iterable[SpatialFeature]) -> tuple[PortReferen
         if feature.layer.table_name != 'pssh_p':
             raise SchemaError('관광지정보 여객선 pssh_p만 지원합니다')
         a = feature.attributes
+        require_columns((a,), PORT_COLUMNS['pssh_p'], source='vadahub:pssh_p')
         code, name = _text(a.get('pssh_id')), _text(a.get('pssh_trml_nm'))
         if not code or not name:
             raise SchemaError('선착장 원천 ID/이름 누락')

@@ -110,3 +110,14 @@ async def test_async_stream_cleanup_and_option_forwarding(monkeypatch):
         assert closed == [True] and options[0]['invalid_geometry'] == 'preserve' and options[0]['batch_size'] == 1
         assert len(await client.load_tourism('beach')) == 2
         assert options[1]['invalid_geometry'] == 'raise' and closed == [True, True]
+
+
+def test_missing_tourism_column_is_schema_drift():
+    from vadahub import SchemaDriftError
+    row = feature('observatory')
+    attrs = dict(row.attributes)
+    attrs['fcl_road_addr'] = attrs.pop('fcl_raddr')
+    with pytest.raises(SchemaDriftError) as excinfo:
+        tourism_from_feature(replace(row, attributes=MappingProxyType(attrs)), category='observatory')
+    assert excinfo.value.missing_fields == ('fcl_raddr',)
+    assert excinfo.value.unknown_keys == ('fcl_road_addr',)

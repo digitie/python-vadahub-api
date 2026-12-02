@@ -1,0 +1,353 @@
+{
+ "_note": "2026-12-02 실측 /renew/selectMdMetaRelateList.do 응답(공간 3·OpenAPI 안내 9 meta, 16행). 키 존재 근거.",
+ "responses": {
+  "space:52:None": {
+   "resultList": [
+    {
+     "metaSn": 52,
+     "histDe": "2019-12-10",
+     "bsisDtaSn": 500048,
+     "bsisDtaNm": "도선항로",
+     "relateDtaNm": "piltg_rute_l",
+     "orginlTableNm": "TL_FERYRT_L_lv4, TL_FERYRT_L_lv5",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "ALL",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 1
+  },
+  "space:63:None": {
+   "resultList": [
+    {
+     "metaSn": 63,
+     "histDe": "2019-12-10",
+     "bsisDtaSn": 500059,
+     "bsisDtaNm": "여객항로",
+     "relateDtaNm": "psnr_rute_l",
+     "orginlTableNm": "TL_PASEAWAY_L",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "MEMBER",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 1
+  },
+  "space:3076:None": {
+   "resultList": [
+    {
+     "metaSn": 3076,
+     "histDe": "2019-12-10",
+     "bsisDtaSn": 2095,
+     "bsisDtaNm": "여객선",
+     "relateDtaNm": "tr_pssh_p",
+     "orginlTableNm": "TB_FACI_MARINTRAFF",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "MEMBER",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    },
+    {
+     "metaSn": 3076,
+     "histDe": "2019-12-10",
+     "bsisDtaSn": 501297,
+     "bsisDtaNm": "경관도로",
+     "relateDtaNm": "scene_road_p",
+     "orginlTableNm": "TB_FACI_SCENIC",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "MEMBER",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    },
+    {
+     "metaSn": 3076,
+     "histDe": "2019-12-10",
+     "bsisDtaSn": 501298,
+     "bsisDtaNm": "산책로",
+     "relateDtaNm": "trl_p",
+     "orginlTableNm": "TB_FACI_TRAIL",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "MEMBER",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    },
+    {
+     "metaSn": 3076,
+     "histDe": "2019-12-10",
+     "bsisDtaSn": 501304,
+     "bsisDtaNm": "여객선",
+     "relateDtaNm": "pssh_p",
+     "orginlTableNm": "TB_FACI_MARINTRAFF",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "MEMBER",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    },
+    {
+     "metaSn": 3076,
+     "histDe": "2019-12-10",
+     "bsisDtaSn": 501991,
+     "bsisDtaNm": "관광지",
+     "relateDtaNm": "trrsrt_a",
+     "orginlTableNm": "TOURIST_SPOT",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "ADMIN",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 5
+  },
+  "api_original:530002:164": {
+   "resultList": [
+    {
+     "metaSn": 530002,
+     "histDe": "2024-02-25",
+     "bsisDtaSn": 530002,
+     "bsisDtaNm": "국내산 수산물 방사능 안정성 조사",
+     "relateDtaNm": "smp_ra",
+     "orginlTableNm": "SMP_RA",
+     "atrbSpceSe": "ATTRIBUTE",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "ALL",
+     "atrbSpceSeNm": "속성",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 1
+  },
+  "api_original:10077:147": {
+   "resultList": [
+    {
+     "metaSn": 10077,
+     "histDe": "2023-05-26",
+     "bsisDtaSn": 520798,
+     "bsisDtaNm": "(개방)시운전금지해역",
+     "relateDtaNm": "opn_trnrn_prhbt_sar_a",
+     "orginlTableNm": "trnrn_prhbt_sar_a",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "LIST_OPEN",
+     "opnScopeSe": "ALL",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "",
+     "gridOpenYn": "N",
+     "dwldPosblYn": " ",
+     "maskingYn": " ",
+     "cn124": "0000000001",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 1
+  },
+  "api_original:10076:146": {
+   "resultList": [
+    {
+     "metaSn": 10076,
+     "histDe": "2023-05-26",
+     "bsisDtaSn": 520797,
+     "bsisDtaNm": "(개방)수상레저금지구역",
+     "relateDtaNm": "opn_wtron_lsr_prhbt_zn_a_2025",
+     "orginlTableNm": "WATER_LEISURE_PROHIBTED_AREA",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": null,
+     "opnScopeSe": "ALL",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "N",
+     "dwldPosblYn": "N",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 1
+  },
+  "api_original:10075:144": {
+   "resultList": [
+    {
+     "metaSn": 10075,
+     "histDe": "2022-10-18",
+     "bsisDtaSn": 520355,
+     "bsisDtaNm": "(개방)해양용도구역-에너지개발구역",
+     "relateDtaNm": "opn_os_prpos_zone_en",
+     "orginlTableNm": "OS_PRPOS_ZONE_EN",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "ALL",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 1
+  },
+  "api_analysis:530008:169": {
+   "resultList": [
+    {
+     "metaSn": 530008,
+     "histDe": "2024-02-25",
+     "bsisDtaSn": 530008,
+     "bsisDtaNm": "업종재분별 어업정보활동",
+     "relateDtaNm": "fishery_data",
+     "orginlTableNm": "FISHERY_DATA",
+     "atrbSpceSe": "ATTRIBUTE",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "ALL",
+     "atrbSpceSeNm": "속성",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 1
+  },
+  "api_analysis:530006:166": {
+   "resultList": [
+    {
+     "metaSn": 530006,
+     "histDe": "2024-02-25",
+     "bsisDtaSn": 530006,
+     "bsisDtaNm": "수치모델(과거해황)",
+     "relateDtaNm": "past_oceanic_data",
+     "orginlTableNm": "PAST_OCEANIC_DATA",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "ALL",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 1
+  },
+  "api_analysis:5241:143": {
+   "resultList": [
+    {
+     "metaSn": 5241,
+     "histDe": "2022-10-19",
+     "bsisDtaSn": 520356,
+     "bsisDtaNm": "(개방)지식정보 생산모델 파고 3분 격자 예측값",
+     "relateDtaNm": "opn_tb_grid_prdn_wv_3min",
+     "orginlTableNm": "TB_GRID_PRDN_WV_3MIN",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "PARTIAL",
+     "opnScopeSe": "ALL",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "N",
+     "maskingYn": "N",
+     "cn124": "0000000002",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 1
+  },
+  "api_analysis:5241:142": {
+   "resultList": [
+    {
+     "metaSn": 5248,
+     "histDe": "2022-10-19",
+     "bsisDtaSn": 520357,
+     "bsisDtaNm": "(개방)지식정보 생산모델 파고 15분 격자 예측값",
+     "relateDtaNm": "opn_tb_grid_prdn_wv_15min",
+     "orginlTableNm": "TB_GRID_PRDN_WV_15MIN",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "PARTIAL",
+     "opnScopeSe": "ALL",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "N",
+     "maskingYn": "N",
+     "cn124": "0000000002",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 1
+  },
+  "api_map:530011:171": {
+   "resultList": [
+    {
+     "metaSn": 530011,
+     "histDe": "2024-03-19",
+     "bsisDtaSn": 530011,
+     "bsisDtaNm": "해양공간지도",
+     "relateDtaNm": "imap_lyr_data",
+     "orginlTableNm": "IMAP_LYR_DATA",
+     "atrbSpceSe": "SPATIAL",
+     "serviceAuthCd": "OPEN",
+     "opnScopeSe": "ALL",
+     "atrbSpceSeNm": "공간",
+     "dtaOpenCtrSe": "POLICY",
+     "gridOpenYn": "Y",
+     "dwldPosblYn": "Y",
+     "maskingYn": "N",
+     "cn124": "0000000001",
+     "isNew": "N"
+    }
+   ],
+   "resultListTotCnt": 1
+  }
+ }
+}

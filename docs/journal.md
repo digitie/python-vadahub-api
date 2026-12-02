@@ -1,5 +1,18 @@
 # 작업 기록
 
+## 2026-12-02 KST — 원천 형식 변경 감지
+
+- python-krex-api 휴게소 필드 개명 사고(#22)와 같은 부류를 막는다: 파서가 `.get()`으로 읽던 SHP 열이
+  사라지면 오류 없이 결측이 되던 경로(`route_endpoints`, `ports_from_features`)에 열 존재 검사를 넣었다.
+- 새 `SchemaDriftError(SchemaError)`: 출처·사라진 열·처음 보는 열만 담는다. `tourism_from_feature`의
+  기존 "관광 원천 필드가 없습니다"도 같은 예외로 바꿨다(SchemaError 하위라 호환).
+- t001 GDAL receipt의 실제 TXT 매핑과 대조해 현재 어긋난 열은 없다. CSV(터미널·선착장)·WFS(시각별 파랑)는
+  이미 헤더/속성 집합을 정확히 비교한다. 카탈로그 JSON의 선택 필드(`factorCn12` 등)는 남겼다.
+- 리뷰 결정: `list_api_layers`는 필터 열(`maskingYn` 등 5개)이 모든 행에서 없으면 0건 대신 `SchemaDriftError`.
+  근거: 2026-12-02 실측 `selectMdMetaRelateList.do` 12개 meta·16행(`tests/data/relate_list_2026-12.json`)에서
+  다섯 키는 값이 null·공백이어도 항상 왔다. `tourism_from_feature`의 개별 필드 부재 검사는 앞선 열 검사로
+  도달 불가가 되어 지웠다.
+
 ## 2026-10-24 KST — T007A2 공개 웹 질의
 
 - T007A 최종 리뷰2/live/CI와 머지 `0f76224`를 확인한 뒤 분기했다.

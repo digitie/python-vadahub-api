@@ -4,13 +4,26 @@ from datetime import datetime, timezone
 from types import MappingProxyType
 import pytest
 from vadahub import (SpatialFeature, DatasetLayer, PortReference, EndpointCrosswalk,
-                     SchemaError, route_endpoints, ports_from_features, port_from_transport, map_route)
+                     SchemaDriftError, SchemaError, route_endpoints, ports_from_features, port_from_transport, map_route)
+
+
+# 실제 SHP처럼 layer의 모든 열을 갖고 값만 비운다(열 부재는 형식 변경으로 실패한다).
+COLUMNS={'psnr_rute_l':('strpnt_nm','dstntn_nm','prtcl_nm','psnr_rute_nm','psnr_rute_sctn_nm'),
+         'piltg_rute_l':('oc_spce_obj_krnm','piltg_rute_dc'),
+         'pssh_p':('pssh_id','pssh_trml_nm','area_sclas_cd','fcl_raddr','pssh_tno','invs_yr','x_crdn','y_crdn')}
 
 
 def feature(table='psnr_rute_l', **attrs):
     layer=DatasetLayer('63','2019-12-10','500059',table,'여객항로','OPEN','ALL',True,True)
-    return SpatialFeature(layer,'42','gid',MappingProxyType({}),MappingProxyType(attrs),
+    values=dict.fromkeys(COLUMNS.get(table,()))|attrs
+    return SpatialFeature(layer,'42','gid',MappingProxyType({}),MappingProxyType(values),
                           b'raw','LINESTRING',None,None,None,'a'*64)
+
+
+def bare(table, **attrs):
+    """열 일부가 빠진 레코드(형식 변경 재현)."""
+    row=feature(table)
+    return replace(row,attributes=MappingProxyType(attrs))
 
 
 def crosswalk(row, **kwargs):
@@ -110,3 +123,23 @@ def test_transport_export_adapter():
     {'latitude':37,'longitude':126},{'latitude':True,'longitude':126,'location_source':'survey'}])
 def test_invalid_port(change):
     with pytest.raises(SchemaError): PortReference(**(dict(source='tago',port_id='001',name='하리')|change))
+
+
+def test_renamed_route_column_is_schema_drift_not_missing_endpoint():
+    attrs={'start_nm':'하리','dstntn_nm':'서검','prtcl_nm':None,'psnr_rute_nm':'하리-서검','psnr_rute_sctn_nm':None}
+    with pytest.raises(SchemaDriftError) as excinfo:
+        route_endpoints(bare('psnr_rute_l',**attrs))
+    err=excinfo.value
+    assert isinstance(err,SchemaError) and err.source=='vadahub:psnr_rute_l'
+    assert err.missing_fields==('strpnt_nm',) and err.unknown_keys==('start_nm',)
+    assert '하리' not in str(err)
+    with pytest.raises(SchemaDriftError): route_endpoints(bare('piltg_rute_l',piltg_rute_dc=None))
+    # 열은 있고 값이 빈 것은 정상 결측이다.
+    assert route_endpoints(feature()).departure is None
+
+
+def test_renamed_pier_column_is_schema_drift():
+    attrs=dict(pssh_id='1',pssh_trml_nm='터미널',area_sclas_cd=None,fcl_raddr=None,pssh_tel=None,invs_yr=None)
+    with pytest.raises(SchemaDriftError) as excinfo:
+        ports_from_features([bare('pssh_p',**attrs)])
+    assert excinfo.value.missing_fields==('pssh_tno',)

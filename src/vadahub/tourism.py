@@ -6,6 +6,7 @@ import re
 import unicodedata
 from urllib.parse import urlsplit
 
+from ._drift import require_columns
 from .exceptions import SchemaError
 from .models import DatasetLayer, SpatialFeature
 
@@ -122,20 +123,19 @@ def tourism_from_feature(feature: SpatialFeature, *, category: str) -> TourismPl
     if (layer.dataset_id, layer.layer_id, layer.table_name) != (source.dataset_id, source.layer_id, source.table_name):
         raise SchemaError('관광 category와 원본 layer identity가 다릅니다')
     attrs = feature.attributes
+    # 읽을 열을 한 번에 검사해 사라진 열을 모두 SchemaDriftError로 알린다(SchemaError 하위).
+    columns = (source.name_field, source.address_field, source.phone_field, source.website_field,
+               *source.region_fields, source.region_code_field, *source.detail_fields, source.year_field,
+               source.date_field)
+    require_columns((attrs,), (c for c in columns if c is not None), source='vadahub:' + layer.table_name)
 
     def field(key: str | None) -> str | None:
-        if key is None:
-            return None
-        if key not in attrs:
-            raise SchemaError(f'관광 원천 필드가 없습니다: {key}')
-        return _text(attrs[key])
+        return None if key is None else _text(attrs[key])
 
     year = field(source.year_field)
     if year is not None and not re.fullmatch(r'[0-9]{4}', year):
         raise SchemaError('관광 조사년도 형식이 바뀌었습니다')
-    raw_date = attrs.get(source.date_field) if source.date_field else None
-    if source.date_field and source.date_field not in attrs:
-        raise SchemaError(f'관광 원천 필드가 없습니다: {source.date_field}')
+    raw_date = attrs[source.date_field] if source.date_field else None
     parsed_date = None
     if raw_date is not None:
         if type(raw_date) is date:
