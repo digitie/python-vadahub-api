@@ -34,24 +34,77 @@ def csv_bytes(count=1, **changes):
     return output.getvalue().encode('cp949')
 
 
-def wire_download(browser, monkeypatch, source, *, item_url=URL, suggested=NAME+'.csv'):
-    from vadahub import terminal
-    monkeypatch.setattr(terminal, '_open_portal', AsyncMock(return_value=ATTACH))
+DATASET = {'@type': 'Dataset', 'url': SOURCE_URL, 'identifier': '15148558',
+    'name': '해양수산부_공동활용체계_여객터미널', 'alternateName': NAME, 'encodingFormat': 'CSV'}
+ONCLICK = "fileDetailObj.fn_fileDataDown('15148558', 'uddi:2d6dd44d-241f-4b9a-847e-97a48cd7cad2', '','1', '3')"
+
+
+def wire_portal(page, dataset, *, count=1, onclick=ONCLICK):
+    page.url = dataset['url']
+    page.title.return_value = NAME + ' | 공공데이터포털'
+    scripts = SimpleNamespace(evaluate_all=AsyncMock(return_value=[json.dumps(dataset)]))
+    access = SimpleNamespace(count=AsyncMock(return_value=0))
+    button = SimpleNamespace(count=AsyncMock(return_value=count), get_attribute=AsyncMock(return_value=onclick))
+    def locate(selector):
+        if selector.startswith('script['): return scripts
+        if selector.startswith('button['): return button
+        return access
+    page.locator = Mock(side_effect=locate)
+    return button
+
+
+@pytest.mark.parametrize('change', [
+    {'identifier': '15070386'}, {'identifier': 15148558}, {'name': '다른 자료'},
+    {'alternateName': NAME.replace('2014', '2015')}, {'encodingFormat': 'XLSX'},
+    {'encodingFormat': None}, {'distribution': None}, {'distribution': []},
+    {'distribution': [{'encodingFormat': 'CSV'}]}, {'distribution': {}},
+])
+async def test_terminal_metadata_must_identify_one_csv(browser, change):
+    button = wire_portal(browser.page, DATASET | change)
+    with pytest.raises(SchemaError):
+        await _open_portal(browser.page)
+    button.count.assert_not_awaited()
+
+
+async def test_missing_distribution_not_allowed_for_pier(browser):
+    from vadahub import pier
+    wire_portal(browser.page, DATASET | {'url': pier.SOURCE_URL})
+    browser.page.title.return_value = pier.NAME + ' | 공공데이터포털'
+    with pytest.raises(SchemaError):
+        await _open_portal(browser.page, source_url=pier.SOURCE_URL, name=pier.NAME, attachment=pier.attachment)
+
+
+@pytest.mark.parametrize('onclick', [None, ONCLICK.replace('15148558', '15070386'),
+    ONCLICK.replace('2d6dd44d', '12345678'), ONCLICK.replace("'3'", "'4'"), ONCLICK + ';other()'])
+async def test_terminal_button_must_match_public_version(browser, onclick):
+    wire_portal(browser.page, DATASET, onclick=onclick)
+    with pytest.raises(SchemaError):
+        await _open_portal(browser.page)
+
+
+@pytest.mark.parametrize('count', [0, 2])
+async def test_terminal_requires_unique_button(browser, count):
+    wire_portal(browser.page, DATASET, count=count)
+    with pytest.raises(DownloadUnavailableError):
+        await _open_portal(browser.page)
+
+
+def wire_download(browser, source, *, item_url=URL, suggested=NAME+'.csv'):
+    button = wire_portal(browser.page, DATASET)
     events = {}
     item = SimpleNamespace(url=item_url, suggested_filename=suggested,
         path=AsyncMock(return_value=source), cancel=AsyncMock(), delete=AsyncMock())
     async def click(): events['download'](item)
-    button = SimpleNamespace(count=AsyncMock(return_value=1), first=SimpleNamespace(click=AsyncMock(side_effect=click)))
-    browser.page.locator = Mock(return_value=button)
+    button.first = SimpleNamespace(click=AsyncMock(side_effect=click))
     browser.page.on = Mock(side_effect=lambda event, fn: events.__setitem__(event, fn))
     browser.page.remove_listener = Mock(side_effect=lambda event, fn: events.pop(event, None))
     return item, button, events
 
 
-async def test_atomic_csv_download_and_cleanup_before_publish(browser, monkeypatch, tmp_path):
+async def test_atomic_csv_download_and_cleanup_before_publish(browser, tmp_path):
     source = tmp_path/'source.csv'; source.write_bytes(csv_bytes())
     target = tmp_path/'terminal.csv'
-    item, _, events = wire_download(browser, monkeypatch, source)
+    item, _, events = wire_download(browser, source)
     async def delete(): assert not target.exists()
     item.delete.side_effect = delete
     async with OfficialTerminalClient(rate_limiter=AsyncTokenBucket(100000)) as client:
@@ -65,10 +118,12 @@ async def test_atomic_csv_download_and_cleanup_before_publish(browser, monkeypat
 
 
 @pytest.mark.parametrize('change,error', [({'item_url': 'https://evil.example/file'}, AccessDeniedError),
+    ({'item_url': URL.replace('fileDetailSn=1', 'fileDetailSn=2')}, SchemaError),
+    ({'item_url': URL.replace('20141231', '20150101')}, SchemaError),
     ({'suggested': 'other.csv'}, SchemaError), ({'item_url': URL.replace(ATTACH[0], 'FILE_000000000000001')}, SchemaError)])
-async def test_wrong_source_never_published(browser, monkeypatch, tmp_path, change, error):
+async def test_wrong_source_never_published(browser, tmp_path, change, error):
     source = tmp_path/'source'; source.write_bytes(csv_bytes())
-    item, _, events = wire_download(browser, monkeypatch, source, **change)
+    item, _, events = wire_download(browser, source, **change)
     async with OfficialTerminalClient() as client:
         with pytest.raises(error): await client.download(tmp_path/'target')
     assert not (tmp_path/'target').exists() and not events
@@ -76,8 +131,8 @@ async def test_wrong_source_never_published(browser, monkeypatch, tmp_path, chan
 
 
 @pytest.mark.parametrize('status,error', [(403, AccessDeniedError), (429, RateLimitError)])
-async def test_http_denial_not_empty_file(browser, monkeypatch, tmp_path, status, error):
-    item, button, events = wire_download(browser, monkeypatch, tmp_path/'unused')
+async def test_http_denial_not_empty_file(browser, tmp_path, status, error):
+    item, button, events = wire_download(browser, tmp_path/'unused')
     async def click():
         events['response'](SimpleNamespace(url=URL, status=status))
         events['download'](item)
@@ -88,9 +143,9 @@ async def test_http_denial_not_empty_file(browser, monkeypatch, tmp_path, status
     assert not (tmp_path/'target').exists()
 
 
-async def test_cancel_during_download_cleanup_cannot_commit(browser, monkeypatch, tmp_path):
+async def test_cancel_during_download_cleanup_cannot_commit(browser, tmp_path):
     source = tmp_path/'source'; source.write_bytes(csv_bytes())
-    item, _, _ = wire_download(browser, monkeypatch, source)
+    item, _, _ = wire_download(browser, source)
     started, release = asyncio.Event(), asyncio.Event()
     async def delete():
         started.set()
@@ -107,26 +162,26 @@ async def test_cancel_during_download_cleanup_cannot_commit(browser, monkeypatch
     item.delete.assert_awaited_once()
 
 
-async def test_cleanup_failure_and_bad_csv_do_not_commit(browser, monkeypatch, tmp_path):
+async def test_cleanup_failure_and_bad_csv_do_not_commit(browser, tmp_path):
     source = tmp_path/'source'; source.write_bytes(csv_bytes())
-    item, _, _ = wire_download(browser, monkeypatch, source)
+    item, _, _ = wire_download(browser, source)
     item.delete.side_effect = RuntimeError('delete failed')
     async with OfficialTerminalClient() as client:
         with pytest.raises(RuntimeError): await client.download(tmp_path/'target')
     assert not (tmp_path/'target').exists() and not list(tmp_path.glob('*.part'))
     source.write_bytes(b'HTML error')
-    item, _, _ = wire_download(browser, monkeypatch, source)
+    item, _, _ = wire_download(browser, source)
     async with OfficialTerminalClient() as client:
         with pytest.raises(SchemaError): await client.download(tmp_path/'target')
     item.delete.assert_awaited_once()
 
 
-async def test_no_button_or_no_received_path(browser, monkeypatch, tmp_path):
-    item, button, _ = wire_download(browser, monkeypatch, tmp_path/'unused')
+async def test_no_button_or_no_received_path(browser, tmp_path):
+    item, button, _ = wire_download(browser, tmp_path/'unused')
     button.count.return_value = 0
     async with OfficialTerminalClient() as client:
         with pytest.raises(DownloadUnavailableError): await client.download(tmp_path/'target')
-    item, _, _ = wire_download(browser, monkeypatch, tmp_path/'unused')
+    item, _, _ = wire_download(browser, tmp_path/'unused')
     item.path.return_value = None
     async with OfficialTerminalClient() as client:
         with pytest.raises(ArchiveError): await client.download(tmp_path/'target')

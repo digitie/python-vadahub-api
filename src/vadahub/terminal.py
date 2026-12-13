@@ -28,6 +28,22 @@ from .models import PassengerTerminal, TerminalFileReceipt, PierFileReceipt
 _BUTTON = 'button[onclick*="fileDetailObj.fn_fileDataDown(\'15148558\'"]'
 
 
+async def _terminal_attachment(page: Page, dataset: dict[str, object]) -> tuple[str, str]:
+    """첨부 목록이 없는 15148558에서만 검증된 공개 버튼과 기존 첨부를 대조한다."""
+    if (dataset.get('identifier') != '15148558' or dataset.get('encodingFormat') != 'CSV'
+            or dataset.get('name') != NAME.rsplit('_', 1)[0] or dataset.get('alternateName') != NAME):
+        raise SchemaError('공식 터미널 CSV 자료명/버전/형식 오류')
+
+    buttons = page.locator('button[onclick*="fn_fileDataDown"]')
+    if await buttons.count() != 1:
+        raise DownloadUnavailableError('공식 터미널 다운로드 버튼을 하나로 식별할 수 없습니다')
+    if await buttons.get_attribute('onclick') != (
+            "fileDetailObj.fn_fileDataDown('15148558', 'uddi:2d6dd44d-241f-4b9a-847e-97a48cd7cad2', '','1', '3')"):
+        raise SchemaError('공식 터미널 다운로드 버튼의 자료/이력이 바뀌었습니다')
+    # 버튼의 상세키는 첨부 ID가 아니다. 기존 공식 수집 기록(t005e1)과 실제 다운로드를 대조한다.
+    return 'FILE_000000003250090', '1'
+
+
 async def _open_portal(page: Page, *, source_url: str = SOURCE_URL, name: str = NAME,
         attachment: Callable[[str], tuple[str, str]] = _attachment) -> tuple[str, str]:
     response = await page.goto(source_url, wait_until='domcontentloaded')
@@ -54,7 +70,10 @@ async def _open_portal(page: Page, *, source_url: str = SOURCE_URL, name: str = 
         if isinstance(item, dict) and item.get('@type') == 'Dataset': datasets.append(item)
     if len(datasets) != 1 or datasets[0].get('url') not in (source_url, source_url.replace('www.', '')):
         raise SchemaError('공식 파일 JSON-LD dataset identity 오류')
-    distributions = datasets[0].get('distribution')
+    dataset = datasets[0]
+    if source_url == SOURCE_URL and name == NAME and 'distribution' not in dataset:
+        return await _terminal_attachment(page, dataset)
+    distributions = dataset.get('distribution')
     if (not isinstance(distributions, list) or len(distributions) != 1
             or not isinstance(distributions[0], dict) or distributions[0].get('encodingFormat') != 'CSV'
             or not isinstance(distributions[0].get('contentUrl'), str)):
