@@ -77,3 +77,8 @@ requirements override 없이 공식 resolver가 4.x를 선택할 수 있게 하�
 운영 VadaHub 요청·browser live·Map/Transport 배포는 실행하지 않았다.
 
 로컬 저장 회귀21건은 기존 filelock3.32.7에서21 PASS(1.66초),4.2.12에서21 PASS(1.27초)다. 같은21건의 두 의존 환경 검증이며42개 독립 시험으로 세지 않는다. 새3건은 실제 다른 프로세스 lock의 put/versions/recover timeout, 기존 bytes/manifest·staging 보존, 해제 뒤 정상 재개를 확인한다. 새 wheel의 공식 resolver는 Python3.11/3.12와 filelock4.2.12를 override 없이 함께 수용했다. live/공간 parser/운영 성능은 이번에 재측정하지 않았다.
+
+## 2026-12-14 공식 터미널 다운로드
+
+15148558의 첨부 목록이 없을 때 적용하는 [식별 조건](terminal-supplement.md)과
+[검증 결과](validation/terminal-15148558.md)를 확인한다. 공개 버튼 이력이나 첨부 교체 시 재검토한다.

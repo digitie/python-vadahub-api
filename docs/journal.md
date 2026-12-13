@@ -190,3 +190,9 @@ requirements override 없이 공식 resolver가 4.x를 선택할 수 있게 하�
 운영 VadaHub 요청·browser live·Map/Transport 배포는 실행하지 않았다.
 
 로컬 저장 회귀21건은 기존 filelock3.32.7에서21 PASS(1.66초),4.2.12에서21 PASS(1.27초)다. 같은21건의 두 의존 환경 검증이며42개 독립 시험으로 세지 않는다. 새3건은 실제 다른 프로세스 lock의 put/versions/recover timeout, 기존 bytes/manifest·staging 보존, 해제 뒤 정상 재개를 확인한다. 새 wheel의 공식 resolver는 Python3.11/3.12와 filelock4.2.12를 override 없이 함께 수용했다. live/공간 parser/운영 성능은 이번에 재측정하지 않았다.
+
+## 2026-12-14 여객터미널 15148558
+
+공식 페이지의 JSON-LD에서 `distribution`이 사라져 발생한 SchemaError를 재현했다.
+기존 수집 기록과 현재 공개 버튼의 실제 첨부가 일치함을 확인하고 키 누락에만 대체 검증을
+적용했다. [단위 시험·실제 CSV·독립 리뷰](validation/terminal-15148558.md)를 기록했다.

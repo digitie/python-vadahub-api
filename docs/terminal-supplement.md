@@ -20,9 +20,16 @@ async def read_terminals():
 
 웹 다운로드는 GDAL 없이 사용 가능하다. source는`data.go.kr:15148558`, content_date는
 2014-12-31이고 collected_at은 별도 UTC 시점이다. receipt에 실제 source/download URL,
-SHA256·바이트·경로를 보존한다. 고정 공개 페이지의 자료명/버전·JSON-LD 첨부와 실제 버튼 및
-download URL/파일명을 대조한다. 키·로그인·인증 API·임의 URL을 받지 않는다.
+SHA256·바이트·경로를 보존한다. 고정 공개 페이지의 자료명·버전, JSON-LD, 공개 버튼과
+실제 다운로드 URL·파일명을 대조한다. 키·로그인·인증 API·임의 URL을 받지 않는다.
 실제 페이지 설명의 literal TAB은 JSON-LD에서 허용하되 URL/identity는 엄격 검사한다.
+
+JSON-LD에 `distribution`이 있으면 기존처럼 CSV 첨부 한 건의 `contentUrl`을 검증한다.
+값이 null이거나 비어 있거나 잘못된 경우에는 실패한다. 이 키가 없는 15148558에 한해
+Dataset의 URL·식별자·자료명·날짜 포함 별칭·CSV 형식과 단일 버튼의 자료·상세·이력 인자를
+확인한다. 실제 다운로드의 첨부 ID와 순번은 [기존 공식 수집 기록](validation/t005e1-live-receipt.json)의
+`FILE_000000003250090`과 `1`이어야 한다. 포털이 첨부를 교체하면 새 근거를 검토해야 한다.
+선착장 등 다른 자료에는 이 방식을 적용하지 않는다.
 
 전용 세션의 origin은https://www.data.go.kr다. 기존 VadaHub 세션은 계속vadahub.go.kr만
 허용하며 서로 확장하지 않는다. redirect 각hop과 서비스워커 정책·외부context 소유권·공유
