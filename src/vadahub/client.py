@@ -6,6 +6,7 @@ import asyncio
 from datetime import date, datetime, timezone
 from dataclasses import replace
 import json
+import math
 import re
 from typing import Literal
 from types import MappingProxyType
@@ -21,6 +22,10 @@ from .models import CatalogKind, Dataset, DatasetLayer, LibraryResource, Documen
 from .models import WaveMeasure, WaveStatistics, WaveHourlySnapshot
 from . import _catalog
 from ._drift import API_LAYER_FILTER_COLUMNS, require_columns
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f'허용되지 않는 JSON 상수: {value}')
+
 
 _SPACE_PATH = "/renew/spaceData/index.do"
 _ACCESS_TITLE = re.compile(r"로그인|보안\s*확인|접근\s*(?:제한|거부)|captcha|access denied", re.I)
@@ -139,7 +144,7 @@ class VadaHubClient:
     async def _post(self, page: Page, path: str, data: dict[str, str | int], *, method: Literal['POST','GET'] = 'POST') -> dict:
         await self.rate_limiter.acquire()
         result = await page.evaluate(_POST, {'path': path, 'data': data, 'method': method})
-        if not isinstance(result, dict) or not isinstance(result.get('status'), int):
+        if not isinstance(result, dict) or type(result.get('status')) is not int:
             raise SchemaError('웹 전송 응답 계약이 바뀌었습니다')
         _check_status(result['status'])
         if result.get('too_large'):
@@ -150,7 +155,7 @@ class VadaHubClient:
         if body.lstrip().startswith('<'):
             raise AccessDeniedError('공개 웹 JSON 대신 HTML/XML이 반환됐습니다')
         try:
-            payload = json.loads(body)
+            payload = json.loads(body, parse_constant=_reject_json_constant)
         except ValueError:
             raise SchemaError('잘못된 JSON 응답') from None
         if not isinstance(payload, dict):
@@ -300,7 +305,7 @@ class VadaHubClient:
                     or len(labels) != len(columns) or not all(isinstance(x,str) for x in labels)
                     or not isinstance(rows,list) or len(rows) > 10000
                     or not all(isinstance(row,dict) and set(columns).issubset(row)
-                               and all(value is None or isinstance(value,(str,int,float,bool)) for value in row.values()) for row in rows)):
+                               and all(value is None or (isinstance(value,(str,int,float,bool)) and (not isinstance(value,float) or math.isfinite(value))) for value in row.values()) for row in rows)):
                 raise SchemaError('공개 테이블 미리보기 schema 불일치')
             return TablePreview(current,tuple(columns),tuple(labels),tuple(MappingProxyType(row) for row in rows),datetime.now(timezone.utc))
 

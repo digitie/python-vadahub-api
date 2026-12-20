@@ -10,7 +10,10 @@ pytestmark=[pytest.mark.live,pytest.mark.spatial]
 
 async def test_live_downloaded_archives_gdal():
     from vadahub import VadaHubFileClient, DatasetLayer
-    root=Path(os.environ['VADAHUB_LIVE_ARCHIVES'])
+    raw_root = os.environ.get('VADAHUB_LIVE_ARCHIVES')
+    if not raw_root:
+        pytest.skip('VADAHUB_LIVE_ARCHIVES 환경변수(사전 수집 아티팩트 경로)가 필요합니다')
+    root=Path(raw_root)
     report=json.loads((root/'t003-live.json').read_text(encoding='utf-8'))
     expected={'500048':34,'500059':424,'501297':38,'501298':142,'501304':109,'501991':110}
     results=[]

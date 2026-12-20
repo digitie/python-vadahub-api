@@ -1,6 +1,8 @@
 """ZIP을 자동 해제하지 않고 자원 제한·CRC·계보를 검증한다."""
 from dataclasses import dataclass
+import errno
 import hashlib
+import os
 from pathlib import Path, PurePosixPath
 import stat
 import zipfile
@@ -50,10 +52,20 @@ def inspect_archive(path: Path, limits: ArchiveLimits, table: str | None = None,
                 if not required.issubset({m.filename for m in members}):
                     raise ArchiveError('요청한 layer의 SHP sidecar가 아닙니다')
             hashes = []
+            total_actual = 0
+            chunk_size = min(1024 * 1024, limits.member_bytes + 1)
             for member in members:
                 digest = hashlib.sha256()
+                member_actual = 0
+                max_ratio_bytes = max(1, member.compress_size) * limits.ratio
                 with archive.open(member) as source:
-                    for block in iter(lambda: source.read(1024 * 1024), b''):
+                    for block in iter(lambda: source.read(chunk_size), b''):
+                        member_actual += len(block)
+                        total_actual += len(block)
+                        if (member_actual > limits.member_bytes
+                                or total_actual > limits.expanded_bytes
+                                or member_actual > max_ratio_bytes):
+                            raise ArchiveError('ZIP 해제 크기/압축비 제한')
                         digest.update(block)
                 hashes.append((member.filename, digest.hexdigest()))
         with path.open('rb') as source:
@@ -61,3 +73,24 @@ def inspect_archive(path: Path, limits: ArchiveLimits, table: str | None = None,
         return checksum, tuple(sorted(hashes))
     except (zipfile.BadZipFile, NotImplementedError, RuntimeError, EOFError) as exc:
         raise ArchiveError('ZIP 압축/CRC를 읽을 수 없습니다') from exc
+
+
+_HARDLINK_UNSUPPORTED = {
+    getattr(errno, name)
+    for name in ('ENOTSUP', 'EOPNOTSUPP', 'EPERM', 'EINVAL')
+    if hasattr(errno, name)
+}
+
+
+def publish_exclusive(temporary: Path, path: Path) -> None:
+    """하드링크를 우선 사용해 원자적 no-clobber 게시를 수행하고, 미지원 파일시스템에서는 대체한다."""
+    try:
+        os.link(temporary, path)
+    except FileExistsError:
+        raise
+    except OSError as exc:
+        if exc.errno not in _HARDLINK_UNSUPPORTED and getattr(exc, 'winerror', None) not in (1, 50):
+            raise
+        if path.exists():
+            raise FileExistsError(errno.EEXIST, '파일이 이미 존재합니다', str(path)) from exc
+        os.replace(temporary, path)

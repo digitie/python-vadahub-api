@@ -7,7 +7,10 @@ pytestmark=[pytest.mark.live,pytest.mark.spatial]
 
 
 async def test_live_api144_downloaded_shapefile():
-    root=Path(os.environ['VADAHUB_QUERY_ARTIFACTS'])
+    raw_root = os.environ.get('VADAHUB_QUERY_ARTIFACTS')
+    if not raw_root:
+        pytest.skip('VADAHUB_QUERY_ARTIFACTS 환경변수(사전 수집 아티팩트 경로)가 필요합니다')
+    root=Path(raw_root)
     receipt=json.loads((root/'api144-receipt.json').read_text(encoding='utf-8'))
     async with VadaHubFileClient() as client:
         with pytest.raises(SchemaError,match='geometry 유효성'):
