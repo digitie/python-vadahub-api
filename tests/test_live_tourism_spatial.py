@@ -13,7 +13,10 @@ EXPECTED = {'beach': 410, 'experience_village': 119, 'observatory': 112, 'freshw
 
 
 async def test_live_tourism_all_rows():
-    root = Path(os.environ['VADAHUB_TOURISM_ARTIFACTS'])
+    raw_root = os.environ.get('VADAHUB_TOURISM_ARTIFACTS')
+    if not raw_root:
+        pytest.skip('VADAHUB_TOURISM_ARTIFACTS 환경변수(사전 수집 아티팩트 경로)가 필요합니다')
+    root = Path(raw_root)
     report = json.loads((root / 'tourism-receipts.json').read_text(encoding='utf-8'))
     assert {item['category'] for item in report} == set(EXPECTED)
     output = []

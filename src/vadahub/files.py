@@ -11,7 +11,7 @@ from collections.abc import AsyncGenerator
 
 from playwright.async_api import Download, Response, Dialog, Page, Locator
 
-from ._archive import ArchiveLimits, inspect_archive
+from ._archive import ArchiveLimits, inspect_archive, publish_exclusive
 from ._browser import BASE_URL
 from ._catalog import identifier, history
 from ._io import run_io
@@ -221,7 +221,7 @@ class VadaHubFileClient(VadaHubClient):
             item = None
             if failure.done():
                 raise failure.result()
-            os.link(temporary, path)
+            publish_exclusive(temporary, path)
             return checksum, members, size
         finally:
             page.remove_listener('download', on_download)

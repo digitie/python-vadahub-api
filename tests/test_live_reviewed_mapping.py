@@ -12,7 +12,11 @@ pytestmark = [pytest.mark.live, pytest.mark.spatial]
 
 
 async def test_live_reviewed_route_and_pier_store():
-    root = Path(os.environ['VADAHUB_PIER_ARTIFACTS'])
+    raw_pier = os.environ.get('VADAHUB_PIER_ARTIFACTS')
+    raw_archives = os.environ.get('VADAHUB_LIVE_ARCHIVES')
+    if not raw_pier or not raw_archives:
+        pytest.skip('VADAHUB_PIER_ARTIFACTS 및 VADAHUB_LIVE_ARCHIVES 환경변수가 필요합니다')
+    root = Path(raw_pier)
     raw = json.loads((root/'pier-live.json').read_text(encoding='utf-8')); raw.pop('rows')
     raw.update(local_path=root/'piers.csv', content_date=date.fromisoformat(raw['content_date']),
                collected_at=datetime.fromisoformat(raw['collected_at']))
@@ -25,7 +29,7 @@ async def test_live_reviewed_route_and_pier_store():
     assert len(await store.recover()) == 1 and await store.versions(receipt) == (stored,)
     async with OfficialPierClient() as client:
         piers = await client.load_file(stored.receipt.local_path, receipt=stored.receipt)
-    archive_root = Path(os.environ['VADAHUB_LIVE_ARCHIVES'])
+    archive_root = Path(raw_archives)
     spatial = json.loads((archive_root/'t003-live.json').read_text(encoding='utf-8'))
     item = next(r for r in spatial['downloads'] if r['layer']['layer_id'] == '500048')
     layer = DatasetLayer(**item.pop('layer'))

@@ -10,7 +10,10 @@ pytestmark = [pytest.mark.live, pytest.mark.spatial]
 
 
 async def test_live_official_terminal_geometry():
-    root = Path(os.environ['VADAHUB_TERMINAL_ARTIFACTS'])
+    raw_root = os.environ.get('VADAHUB_TERMINAL_ARTIFACTS')
+    if not raw_root:
+        pytest.skip('VADAHUB_TERMINAL_ARTIFACTS 환경변수(사전 수집 아티팩트 경로)가 필요합니다')
+    root = Path(raw_root)
     info = json.loads((root/'terminal-receipt.json').read_text(encoding='utf-8'))
     info['local_path'] = root/info['local_path']
     info['collected_at'] = datetime.fromisoformat(info['collected_at'])

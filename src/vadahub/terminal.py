@@ -16,6 +16,7 @@ from typing import TypeVar
 from playwright.async_api import BrowserContext, Download, Page, Response, Dialog
 
 from ._terminal_source import NAME, _attachment
+from ._archive import publish_exclusive
 from ._browser import BrowserSession
 from ._io import run_io
 from ._ratelimit import AsyncTokenBucket
@@ -215,7 +216,7 @@ async def _download_csv(browser: BrowserSession, destination: str | Path, *,
             if task.cancelling() != cancellation_count:
                 raise asyncio.CancelledError
             if failure.done(): raise failure.result()
-            os.link(temporary, path)
+            publish_exclusive(temporary, path)
             return make_receipt(source_url, download_url, datetime.now(timezone.utc), checksum, size, path)
         finally:
             page.remove_listener('download', on_download)
