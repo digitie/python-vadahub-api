@@ -58,7 +58,7 @@ sudo apt-get install python3-gdal python3-venv
 ```
 
 필수 `spatial` CI가 실제 GDAL로 전체 unit과 90% coverage gate를 실행한다.
-Python 3.11~3.14 core matrix는 binding 없이 core·빌드를 검증한다.
+Python 3.12 core 시험은 binding 없이 core·빌드를 검증한다.
 로컬 live는 Windows Chromium으로 새 ZIP을 받은 뒤 같은 원문의 SHA를 WSL GDAL에서
 대조하는 두 환경으로 실행한다. `VADAHUB_LIVE_ARCHIVES`로 원문의 디렉터리를 전달한다.
 원문은 재생성 ZIP이므로 ZIP 해시와 멤버 해시를 구분해 보관한다.

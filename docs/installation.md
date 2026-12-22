@@ -1,6 +1,6 @@
 # 설치·소비자 실행
 
-Python3.11 이상, async Playwright Chromium을 사용한다. 키·로그인이 필요 없다.
+Python3.12 이상, async Playwright Chromium을 사용한다. 키·로그인이 필요 없다.
 카탈로그·웹 질의·원문 ZIP 보관은 GDAL 없이 사용할 수 있으며 SHP 파싱에는 GDAL Python
 binding3.8 이상이 필요하다. 시스템 libgdal과 binding 버전을 맞춘다.
 
@@ -46,7 +46,7 @@ py -3.14 -m venv .venv
 .venv\Scripts\python -I tools/verify_install.py
 ```
 
-3.11~3.14 중 설치된 Python을 지정한다. 이 절차는 native GDAL을 설치하지 않는다.
+설치된 Python 3.12 이상을 지정한다. 이 절차는 native GDAL을 설치하지 않는다.
 SHP 호출 시 GDAL이 없으면 `SpatialDependencyError`다. 이 프로젝트의 실제 공간 검증은
 로컬 WSL과 필수 Linux spatial CI에서 실행했다. Windows에서 받은 ZIP을 WSL로 읽을 때
 동일 바이트의 SHA와 receipt를 대조한다. `.prj` 없는 좌표는 추정하지 않는다.
@@ -69,7 +69,7 @@ python -m build
 새 venv 경로를 사용하고 기존 venv를 삭제하거나 덮어쓰지 않는다. `-I`는 PYTHONPATH와
 저장소 src의 우연한 import를 막는다. verify_install은 현재 venv 내부의 vadahub 파일,
 모든 공개 export·py.typed·설치 metadata를 검사하고 `--spatial`에서 실제 GDAL을 import한다.
-CI는 Python3.11~3.14 각각 wheel을 별도 venv에 설치해 이 검사를 수행한다.
+CI는 Python3.12에서 wheel을 별도 venv에 설치해 이 검사를 수행한다.
 
 acceptance 예제는 실제 원천에 접속한다. 신규 output 아래 원문6개·보관소·receipt를 남기고
 857행의 GDAL 계보/멱등 보관, 도선 출도착지 누락34건, 여객항로424건과 시설후보109건,

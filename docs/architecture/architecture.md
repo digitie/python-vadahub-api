@@ -67,7 +67,7 @@ operation 제한은 정리까지 포함한 전체 hard deadline을 의미하지 
 
 ## 의존성과 범위
 
-Python >=3.11, setuptools, Playwright, GDAL Python binding을 채택한다.
+Python >=3.12, setuptools, Playwright, GDAL Python binding을 채택한다.
 GDAL은 선택적 `spatial` 기능이며 시스템 GDAL과 binding 버전을 맞춘다.
 SHP 읽기는 `gdal.OpenEx`, 좌표변환은 `osr.CoordinateTransformation`, 필요 시
 포맷 변환은 `gdal.VectorTranslate`를 사용한다. 상세는 [GDAL 설계](../gdal.md)다.

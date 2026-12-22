@@ -49,7 +49,7 @@ T008과 추가 시각별 파랑·공식 선착장/검토 매핑의 PR 머지와 
 
 ## 구현된 async 기반 사용
 
-Python 3.11 이상에서 `python -m pip install .` 후
+Python 3.12 이상에서 `python -m pip install .` 후
 `python -m playwright install chromium`으로 Chromium을 준비한다.
 SHP parser에는 시스템 GDAL 3.8 이상과 같은 버전의 Python binding을 먼저 준비해야 한다.
 현재 core 설치와 페이지 확인에는 GDAL·API 키가 필요 없다.
@@ -159,7 +159,7 @@ collected_at=...,source_url=...)`는 transport ferry-ports-v1 개별 항구 DTO�
 `map_route(feature,ports=...)`는 전체 출도착지·구간명·기항 원문·각 endpoint 상태와
 후보/확정 선착장 상세를 반환한다. 자세한 계약과 예는 [매핑 문서](docs/mapping.md)에 있다.
 
-Python 3.11 이상에서 `python -m pip install playwright`와
+Python 3.12 이상에서 `python -m pip install playwright`와
 `python -m playwright install chromium`을 실행한다. 이미 설치된 Chromium은
 `--executable-path`로 지정할 수 있다.
 
